@@ -32,7 +32,7 @@ tags: [index, current-state, handoff]
 | [[Projects/四六级游戏化课堂/CURRENT\|四六级游戏化课堂]] | S0~S13 全验收放行，Windows 单机交付 `D:\cet46-pilot\`；待真机试点 | 11-17 | `D:\claude-work\cet46-game\`（不推远程） |
 | [[Projects/WebRetriever挑战赛/CURRENT\|WebRetriever挑战赛]] | 评测窗口已过；本地 benchmark hang 在第 10 题，7/9 PASS 待接手 | 11-17 | `D:\claude-work\WR-001` |
 | [[Projects/游戏项目/CURRENT\|游戏项目]] | 四件成品（深水渔场 / 林间木屋 / 秋日小院 / 爱丽丝：门后的花园）+ 一件在做《湖灯亭 · 雪夜汤泉客栈》：现有掌柜线已实跑通过；**11-30 拍板把玩法改成"客人泡汤"**（90 秒一局、零失败、单拇指，设计稿已成、**代码未动**）；同日另有微信小游戏化评估（未开工，卡主体资质）；社交化与新定位冲突、优先级待定 | 11-30 | `D:\03-个人文档\学习空间\{lampwake, forest-treehouse, autumn-courtyard, snow-ryokan}`；爱丽丝在 `D:\Users\dfjq\Desktop\爱丽丝梦游仙境\爱丽丝_门后的花园_网页版\` |
-| [[Projects/PNG2SVG国际工程智能大赛/CURRENT\|PNG2SVG 工程图比赛]] | 真实分数 **45.90 / 100**（官方评分器，旧 61.73 作废）。12-09 语义分类器/text/quality/FP桶/Hough 全部实测证伪；**唯一未证伪的提分方向是 B（换深度线检测器），但无正收益证据**。用户排除锁分，要求继续攻 B。新会话先读 [[Projects/PNG2SVG国际工程智能大赛/PNG2SVG-完整交接-20261209\|12-09 完整交接]]（含用户要求+我的反思+下一步），动手前必读项目根目录 `开任务前必读-决策纪律.md`。**12-15 初赛开榜** | 12-09 | `D:\06-比赛\第二届国际工程智能大赛\` |
+| [[Projects/PNG2SVG国际工程智能大赛/CURRENT\|PNG2SVG 工程图比赛]] | 真实分数 **45.90 / 100**（官方评分器）。GT 是 `gt.json` 不是 `reference.svg`（含 ARC 1781/CIRCLE 237）；**满分不存在**（GT-as-pred 仅 84.13）；005 的 fn 100% 来自 ARC/CIRCLE，LINE 已满分。**ARC 三条检测路线已死**（现实上界仅 +3.52）；**语义未证伪**（oracle +7.98，瓶颈是特征缺上下文 24.1%→38.0%）；DeepLSD 80.8% 假线是角度偏差（p90 4.47°）非 GT 不承认，**可校准未死**。已批准方向：LINE/DeepLSD 可兑现性验证。新会话先读 [[Projects/PNG2SVG国际工程智能大赛/PNG2SVG-完整交接-20261209b\|12-09b 完整交接]]，动手前必读 `开任务前必读-决策纪律.md`。**12-15 初赛开榜** | 12-09 | `D:\06-比赛\第二届国际工程智能大赛\` |
 
 ---
 

@@ -72,4 +72,4 @@ tags: [AI工具, 公众号, SVG, 动效长图, 等轴测, AgentSkill, 微信规�
 
 - [[Skill库 MOC]]
 - [[pixel2motion 位图转平滑矢量动效技能]] · [[scroll-world 滚动探索网页技能]] · [[hanxiaoyu-visual-story-comic 漫画技能]]（同属动效/视觉类）
-- [[PNG2SVG-完整交接-2026-12-07]]（"往返比对验尺子"方法的迁移场景）
+- [[PNG2SVG-完整交接-2026-12-07]]（"往返比对验尺子"方法的迁移场景；该文件已归档至 `Projects/PNG2SVG国际工程智能大赛/archive/`，仅作方法案例，其中比赛数字已作废）
