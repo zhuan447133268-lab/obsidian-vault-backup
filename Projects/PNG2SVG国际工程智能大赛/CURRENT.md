@@ -1,185 +1,167 @@
 ---
 title: 第二届国际工程智能大赛 PNG2SVG · 当前状态
-date: '2026-12-14'
+date: '2026-12-16'
 status: active
 tags: [project, competition, current-state, png2svg]
-prev: '[[PNG2SVG-完整交接-20261209b]]'
+handoff: '[[PNG2SVG-完整交接-20261216]]'
 ---
 
 # PNG2SVG 工程图比赛 · 当前状态（CURRENT）
 
-> **接手入口，一屏内**。最后更新：**2026-12-14 16:30**。
-> **唯一权威事实入口（物理工作区）：`D:/06-比赛/第二届国际工程智能大赛/PNG2SVG/接续卡-新session从这里开始.md`**
-> 本文件是项目侧索引，**数字冲突时以接续卡 + 事实汇总为准**。
+> **接手入口，一屏内**。最后更新：**2026-12-16 10:45**。
+> 本轮细节与全部实测数字：[[PNG2SVG-完整交接-20261216]]
+> 闸 1 评估：[[闸1-开源线检测评估-20261216]] · 日志：`D:/06-比赛/第二届国际工程智能大赛/.workbuddy/memory/`（12-16 全天）+ `MEMORY.md`（项目硬要求）
+> 物理工作区：`D:/06-比赛/第二届国际工程智能大赛/PNG2SVG/`
 
 ---
 
-## 一句话现状（2026-12-14 16:20）
+## 一句话现状
 
-**初赛 20 题交付包已做好并核验完毕，明天开榜直接交。样题锚点 46.29。**
+**有效分 44.02（12-16 09:00，submit_prelim2 骨架管线上榜；此前 40.33 = 旧包）。样题 48.29，oracle（当前几何+满分标签）59.75，榜首 78.44。用户目标已调整为：先冲 50 保后续，再在 50 基础上往前冲。现执行闸 1（开源线检测评估）：M-LSD 已判死（001 prim 0.124/0.136 vs 基线 0.552）；DeepLSD/HAWP 卡在 C++/CUDA 编译（等 4060 上线）；LETR 权重不可达。柱判据 007 端到端已测：+2.07 单题（总分 +0.21），兑现率 16.2%。**
 
-| 项 | 值 |
+### 12-16 上午关键更正与结论（09:30~10:45）
+
+- **量级更正**：拆解表「Δ分」= 单题分，总分贡献 ÷10。concrete_column 总 +2.08、stairs +1.53、**全类语义满额 +11.46**（= 59.75−48.29）。之前说的「+36 空间」是 10 倍错。
+- **语义逐类拆解**（sem_dissect）：前五 = concrete_column 2.08 / stairs 1.53 / wall 0.99 / rebar 0.95 / elevator 0.71（总分贡献）。
+- **柱判据（几何检框）v1**：`col_rec.py` 向量域正交框检测——007 P 0.73/R 0.87 可用；005/008/009 误检爆表（卫生间/门洞/设备基础框）不做。
+- **007 端到端**（`col_e2e.py` → `out/skel/colrec/007.svg` → `out/official/007-colrec`）：奖励 54.36→**56.43**（+2.07 单题 / +0.21 总分）；sem 0.0089→0.0814（oracle 0.457）；column f1 0.506（oracle 0.697）；**兑现率 16.2%**；差因：错框 fp166（oracle 40）+ macro 分母 7 类 vs GT 4 类稀释。
+- **闸 1**：见 [[闸1-开源线检测评估-20261216]]；4060 机器 `oceg@192.168.1.240`（见该笔记）等上线。
+- **项目硬要求（12-16 用户定，已写 .workbuddy/memory/MEMORY.md）**：建议必须基于全部客观事实+服务冲 80；禁止无用功；无解即停问用户；开源先评估后用。
+
+### 事实校准（12-16 10:50，对官方源码/race-detail 复核）
+
+- ✅ 权重 40/30/20/10（`metrics.reward_weights`）；总分=20 题等权均值、缺交/无效 0 分、取历史最高、每天 3 次、前 10 进复赛；每赛题 1/2/3 等奖各 1 支（2.5/1.5/1 万）→ 前 3 有奖；赛道奖金 10 万；复赛封闭内网+统一国产大模型 API；初赛截止 2027-02-15（官方 information/introduction）
+- ✅ `semantic_eval_classes=range(30)`，macro 分母 = 30 类中 `tp+fn+fp>0` 的类（**pred 假类进分母**，机制成立）；`strict_valid=0 → reward=0`；10 题 scorer sha 同一个（33832800273e）
+- ✅ 复核通过：sfinal 十题均值 0.4829、oracle 0.5975、oracle sem 均值 0.4317、colrec-007 0.5643
+- ⚠️ 不可核/用户口述：40.33 / 44.02 / 78.44（榜上目视，无文件）；线上评分器与本地 selftest scorer 是否同版无法核（默认同口径）；−4.27 落差是同一套 20 题的启发式校准（n=2）；榜首四项 0.95/0.47/0.65 是反推 [推理]
+
+| 项 | 值 | 证据 |
+|---|---|---|
+| 已提交分 | **40.33 → 44.02**（12-15/12-16 两发；榜取历史最高，44.02 有效） | 官方榜 |
+| 初赛落差 | 锚点 48.29 → 真实 44.02，**−4.27**（n=2：−5.96 / −4.27，同一套 20 题） | 官方榜 |
+| 初赛渲染代理 | 0.9257（旧）→ **0.9446**（新），16 胜 4 小负 | 20 题逐题表见交接 |
+| 样题锚点 | **48.29**（`out/skel/sfinal`）；VLM 标签 **49.43** | 官方 scorer 十题均值 |
+| **oracle 全 10 题** | **均值 59.75**（004/005/007~010 于 12-16 补齐），sem 均值 0.432 | `out/official/<t>-oracle/metrics.json` [刚跑] |
+| 语义天花板 | oracle 标签：001/002/003/006 = sem 0.276/0.409/0.515/0.656 | `out/skel/oracle` |
+| 切线方向 | **证伪**：A/B 两臂 prim 零正收益，002 倒亏 0.031 | `out/official/<t>-splitA|splitB` [刚跑] |
+| 目标（12-16 更新） | 先冲 **50** 保后续，再在 50 基础上往前冲；20 症结仍是几何(prim)+语义两模型 | 用户 12-16 09:30 |
+
+样题锚点四项分解（sfinal 十题均值）：prim 0.560 / sem 0.050 / render 0.965 / text 0.509 → 48.29。
+
+---
+
+## 三条硬事实
+
+1. **GT 在 `official/<task>/selftest/reference/gt.json`**，不是 `reference.svg`（后者只有 LINE）
+2. **权重 40/30/20/10**（prim/sem/render/text），图元只允许 line/arc/circle/text
+3. **80 分的算术（12-16 重算，旧版此处算错）**：`0.4·prim + 0.3·sem + 0.1·text = 0.606`（render 取 0.97）。
+   - 现在 p 0.56 / s 0.05 / t 0.51 → 0.483（= 48.3 分，与实测锚点 48.29 吻合）
+   - 即使 sem 拉到 oracle 均值 0.46、其余不动 → 0.606 → **60.6 分**
+   - 要到 80 需 **prim≈1.0 + sem≈0.5 + text≈0.7**（0.4+0.15+0.07+0.194=0.814）
+   → 即接近 GT-as-pred（84.13）的水平（84.13 = 4 题均值 001/005/007/008，`exp_prim_ceiling.py`；其分解 prim 0.9362/sem 0.9003/render 0.9836，与 oracle 0.432 口径不同：那是 GT几何+GT标签）。**任何「调参到 80」的说法先用这个式子挡回去**
+
+---
+
+## 几何口径已换（12-16 起）
+
+**新几何源是 `baseline/skel_pipeline.py`**（二值化 → thinning → 方向位掩码/最直续接走线 → RDP → 共线合并 → 长度过滤），不再是 `v7.py` 的 LSD 管线。
+
+- 样题：旧 46.29 → 47.76（骨架 v1）→ **48.29**（sfinal：文字框过滤 + 尺寸上限 + 无弧）
+- **合并必须开**：关掉后 005 prim 0.414→0.326、001 0.5368→0.3608。官方 `normalize_prims` 按 `semantic_id` 重新合并共线碎片，所以同标签碎片化是 no-op、异标签碎片化纯亏
+- **弧/圆关闭**：GT 弧半径中位 7.4–10.1px（005 的 P10 = 1.6px），发弧实测 prim 0.414→0.396
+- **斜线密集图纸单独走线**：011/012/013 节点占比 0.34–0.46（其余 0.09–0.20），`--strokes auto` 门控切「最直续接」走线器，三题渲染 0.752/0.794/0.756 → 0.969/0.953/0.950
+
+---
+
+## 关键机制（比分数值钱）
+
+1. **macro 分母含「GT 有、我们没预测对」的类**：区段被匹配上就累加 `fn[c]`，某类哪怕 tp=0 也留在分母（f1=0）。→ **删掉坏类预测只会把 tp 变 fn，macro 反而降**（001 删 grid 0.2861→0.2806）。语义只能靠逐类提 tp
+2. `normalize_prims` 按 `semantic_id` 合并共线相接碎片 → 拆碎对 prim 是 no-op
+3. `path_to_prims` 要求**恰好一段 Arc** 且 `radius.real == radius.imag`，否则整条丢弃
+4. `rendered_geometry` **排除 text**；`precision = mean(dist(gt)[pred] <= 4)`
+5. `tp = Σquality`，`quality = 2PR/(P+R)`，一对一匈牙利匹配
+6. GT 区段含 UNKNOWN(100) 时，其上任何非 unknown 的 pred 标签都记 FP；pred 的 unknown 被 discard（零惩罚零收益）；`"annotation": 100` 是显式映射可安全用
+7. 每题 GT 类别构成不同：001-003 靠 wall/glass，006 靠 concrete_column/beam，010 靠 beam/opening → 别用一套类清单套所有题
+
+---
+
+## 别碰清单（12-16 新增四条）
+
+| 方向 | 实测 |
 |---|---|
-| 交付包 | `baseline/out/交付/submit-prelim.zip`，678 KB，**20/20 过官方红线** [12-14 刚跑] |
-| 包内容 | 20 题，扁平 `001.svg`–`020.svg`，md5 与 `ablate/s20tilekeep6` 20/20 逐字节一致 |
-| 样题锚点 | **46.29 / 100**（`canonical.py` 6/6 PASS，锚点 0.4629）——仅样题期望值 |
-| 正式题评分 | **无 GT，本地不可评**。真实分只能靠 12-15 开榜第一发探路 |
+| 发弧/圆 | 005 prim 0.414→0.396，GT 弧半径肉眼不可见 |
+| 4 邻接度数修节点判定 | 走线打转撞 20000 护栏，700² 裁剪 14.3s，中位边长仍 5 |
+| 标签置信门槛 minvote | 中性（001 0.0648 / 003 0.1044 / 006 0.0927） |
+| 剪掉坏语义类 | 机制上必亏（见关键机制 1） |
+| 关掉共线合并 | 005 0.414→0.326、001 0.5368→0.3608 |
 
-样题锚点构成（keep6，10 题）：
-
-| 维度 | 值 | 权重 | 丢分 |
-|---|---:|---:|---:|
-| prim F1 | 0.5071 | 40 | 19.7 |
-| sem F1 | 0.0516 | 30 | 28.5 |
-| render F1 | 0.9682 | 20 | 0.6 |
-| text F1 | 0.5091 | 10 | 4.9 |
-
----
-
-## 12-14 今天发生的四件事（全部改变结论）
-
-### 1. 初赛 20 题数据到手，当天做完包
-
-- 位置：`PNG2SVG/初赛数据/001-020/input/drawing.png`（提前一天拿到）
-- 画布：每题不同，**PNG 头 = instruction.md，20/20 逐题实测一致**；正式 001=4120×1502 **≠** 样题 001=4120×1998
-- 管线：v7 → sem_ablate keep6 → pack，20 题 9m50s（OCR_TILE=0 首跑）/ 26m（带 OCR_TILE=1）
-
-### 2. ⚠️ OCR_TILE=1 是 s10final 口径，Checklist 曾写错
-
-**这条是本项目最贵的教训**：
-
-- `CURRENT.md` 旧版第 99 行 + `Checklist §〇.5` 都写 `OCR_TILE=0`／「维持默认」
-- 但 12-08 报告明确：**OCR_TILE=1 是已采纳正收益项，10/10 题全涨、+1.27 分、text f1 0.3821→0.5091、几何三维零影响**
-- 铁证：46.29 锚点的 text_f1 = **0.5091**，正是 OCR_TILE=1 的数
-- 首跑漏带 → 20 题 text 合计 1720；带上后 **2501（+45%）**，line 数 20/20 逐题不变
-- **反查方法**：拿锚点指标（text_f1=0.5091）去对报告的参数表，一眼就能发现口径不符
-
-### 3. 正式 010 单题 OCR 诊断：det 物理瓶颈，不修
-
-用户授权单题实验，结论：
-
-| 探针 | 结果 |
-|---|---|
-| 全图 scale=1 | 检出 9 框，零低分过滤 → 瓶颈在 det 不在 rec |
-| OCR_TILE=1 分块 scale=2 | 仍 9 条（line 4528 不变） |
-| 局部 2×/4×/单圈 6×/10× + Tesseract 单字 | 全部无新增 |
-
-已认 9 条：机房×2、服务间、前室×2、**圾垃**（垃圾反序）、管道、配电、空中花园。
-深挖新增仅 1 条 `JS`（0.5 分）。**关键纠正**：曾用圆检测找到 94 个「轴号圈」，视觉确认全是**单人沙发/椅子/吊扇符号**——不是文字；四边带放大实测证明这张图**根本没有轴号圈和尺寸文字**。
-→ 「010 漏认很多」是伪命题，图上文字本来就少。
-
-### 4. 目录整理（两次，只移动不删除）
-
-- 根目录：`初赛数据/`、`官方资料/`、`文档-实测报告/`(22)、`文档-流程/`(4) + 接续卡
-- `baseline/out/`：`交付/`、`official/`(仅留 11 个 canonical 依赖 tag)、`pack/`、`lsd/`、`ablate/`、`实验-历史产物/`(650M)、`日志/`、`临时探针/`
-- **顺手修了既有 bug**：`canonical.py` 的 BASE 原硬编码上级目录，`official/` 挪入 PNG2SVG 后失效 → 改为 `Path(__file__).parent.parent`
-
----
-
-## 三条硬事实（覆盖更早记录）
-
-1. **GT 是 `official/<task>/selftest/reference/gt.json`**，不是 `reference.svg`（后者只有 LINE）
-2. **权重 40/30/20/10**（prim/sem/render/text）
-3. **满分不存在**：GT-as-pred = 84.13 分（作弊口径）；80 分数学上不可达
-
----
-
-## 关键机制发现（比分数值钱，全部保留）
-
-1. **三类型分池匹配**：LINE/ARC/CIRCLE 各自独立，跨类型零匹配
-2. **圆弧必须单段 `<path d="M x1 y1 A r r 0 laf sf x2 y2"/>`**，折线近似一律丢弃
-3. **`tp = sum(quality)`**，quality = 2PR/(P+R)
-4. **`normalize_geometry()` 把 semantic_id 全重置为 100**：语义诊断必须用 `gt_raw`
-5. **语义惩罚**：GT 是 UNKNOWN 时标真实类 = 纯 FP，标 UNKNOWN = 零惩罚
-6. **annotation 是 45° architectural tick**，不是汉字笔画（005 长度中位 54.4px）
-7. **删 FP 会拉低 render**（权重 20%），「删 FP 就赚」是错的
-8. **合并的真实收益是提 precision 不提 recall**，tp 反而降
-
----
-
-## 已关闭方向（26 条，勿再开）
-
-| 方向 | 数字 |
-|---|---|
-| 碎片化合并 | oracle +1.97 含 GT，4/10 负，tp 全降（是粒度错配，非碎片化） |
-| 语义 20 维分类器 | 官方 Δ≈0，GT-on-GT 上限 0.1910 |
-| 语义上下文特征（kNN） | 官方 Δ −0.05 / −0.32，离线 +13.91pp 不兑现 |
-| **OCR 换引擎（PaddleOCR）** | 单题 +0.021 分，29× 耗时，precision 腰斩 |
-| **ANG / OFF 放宽** | 12 组全负，默认 0.6/1.2 最优 |
-| 正式 010 补字 | det 瓶颈，封顶 +0.05 分（12-14 新增） |
-| ARC 检测 | Hough 21 格全负，最好 −0.29 |
-| 按 GT 构件切分 | −0.10（p=0.0019） |
-| 延长线到 GT 区间 | +0.02（5涨5跌） |
-| text 提精度 | +0.48，8.8px 物理极限 |
-| MINLEN 降 | 投机比 1:15 |
-| FP long_orphan 删除 | −2.53 净亏 |
-| DeepLSD 角度精修 | +0.9，需先抵 −1.41 |
-| P1 有监督 FP 分类 | t=0.84，结构图删 0 条 |
-| G2 轴线规则化 | 001 无效/007 微涨，无统一阈值 |
+12-14 版 26 条（碎片化合并、语义 20 维分类器、PaddleOCR、ANG/OFF 放宽、ARC Hough、按 GT 构件切分等）见 [[PNG2SVG-完整交接-20261209b]]，仍未解禁。
 
 ---
 
 ## 红线（踩了整份归零）
 
-- 画布 = 该题 PNG 真实尺寸（`<题号>/input/instruction.md` 与 PNG 头一致）
-- 左上原点，`viewBox="0 0 w h"`
-- 白名单：line/circle/ellipse/path/text/tspan/defs/title/desc/style
-- path 禁用 `C/S/Q/T`（含小写）
-- 必须有 `data-semantic-name`，否则判 Other
+- 画布 = 该题 PNG 真实尺寸；左上原点；`viewBox="0 0 w h"`
+- 白名单（`ALLOWED_TAGS`）：line/circle/path + svg/g/defs/style/metadata/title/desc/text/tspan；**ellipse 不在白名单**（SOFT_UNSUPPORTED 会被剥掉，代码 `svg_scorer_core.py` L38-52）；path 必须恰好一段 Arc 且 rx==ry，否则整条丢弃；`<g transform>` 整组移除
 - ZIP 根目录扁平，文件名 `001.svg`
-- 弧半径舍入会让弦长 > 2r → 归零
-- 复赛：封闭内网 + ONNX + CPU 推理（已验证纯 onnxruntime 可行）
+- 必须有 `data-semantic-name`（否则判 Other）
+- 正式题打包必须 `pack.py --prelim`（否则画布误报）
 
 ---
 
-## 复现命令（12-14 路径）
+## 复现命令
 
 ```bash
-cd D:/06-比赛/第二届国际工程智能大赛/PNG2SVG
-PY="C:/Users/dfjq/.workbuddy/binaries/python/envs/default/Scripts/python.exe"
+cd D:/06-比赛/第二届国际工程智能大赛/PNG2SVG/baseline
 
-# 1) 自检（6/6 PASS 才允许引用数字）
-$PY baseline/canonical.py
+# 样题十题（有 GT）
+python skel_pipeline.py --tasks 001-010 --out out/skel/sfinal --src out/ablate/s20tilekeep6 --no-arcs
 
-# 2) 新题跑管线（★ OCR_TILE=1 必须带）
-GAP=8 MAXGAP=20 MINLEN=16 SEM=1 SEMVOTE=0.45 OCR_TILE=1 \
-  $PY baseline/v7.py 初赛数据/<题号>/input/drawing.png baseline/out/lsd/s20tile/<题号>.svg
+# 初赛 20 题（无 GT）
+python skel_pipeline.py --tasks 001-020 --prelim --src out/ablate/s20tilekeep6 --out out/skel/prelim2 --no-arcs
 
-# 3) keep6（正式题无 GT，必须 --dry）
-$PY baseline/sem_ablate.py --mode keep:0,5,6,11,19,20,23 \
-  --tasks 001,...,020 --src baseline/out/lsd/s20tile --tag s20tilekeep6 --dry
+# 单题官方评分
+python score_official.py 001 out/skel/sfinal/001.svg --log out/official/001-sfinal
 
-# 4) 打包（★ 正式题必须 --prelim）
-$PY baseline/pack.py --src baseline/out/ablate/s20tilekeep6 \
-  --out baseline/out/交付/submit-prelim.zip --prelim
-$PY baseline/pack.py --verify-only baseline/out/交付/submit-prelim.zip
+# 打包 + 红线 + 回读复验
+python pack.py --src out/skel/prelim2 --prelim --out out/submit_prelim2.zip
 ```
 
----
-
-## 赛程（官方原文核实）
-
-- **初赛评测开启 2026-12-15**（20 题，无 GT，实时排行榜）
-- 报名与初赛截止 2027-02-15
-- 每天最多提交 **3 次**，取历史最高总分
-- **前 10 进复赛**；复赛 2027-02-16 ～ 03-11
-- ⚠️ 缺交或无效输出的单题按 0 分计入平均
+环境坑：opencv-contrib-python==4.13.0.92（headless 5.0 会遮蔽 ximgproc）、numpy 2.4.6（numba 要求 <2.5）、cairo DLL 靠把 `C:\Program Files\Tesseract-OCR` 加进 PATH、文字评分要 `SVG_TEXT_BROWSER` 指 Chrome、中文路径用 `np.fromfile + cv2.imdecode`。
 
 ---
 
-## 12-15 动作
+## 下一步（12-16 10:45 现行）
 
-1. 上传 `baseline/out/交付/submit-prelim.zip`
-2. 看榜，拿真实基线
-3. **第一发就是探路**：本地无 GT，46.29 只是样题锚点，不要用它预测排名
-4. 拿到分后回填本项目，再决定要不要动后续优化
+1. **闸 1 进行中**：等 4060 上线（`oceg@192.168.1.240`，ssh 参数见 [[闸1-开源线检测评估-20261216]]）→ 查编译器 → 编 `pytlsd` 跑 DeepLSD（wireframe/md）；HAWP 同卡；LETR 找镜像权重。过闸 prim ≥0.75 / 判死 <0.65。
+2. 闸 1 失败 → 按硬要求「无解即停」报用户，不擅自开新方向（自训 U-Net 需再拍板）。
+3. 语义逐类判据（已知机制：逐段打标可全额捕获 oracle）；107 之外的柱题（005/008/009）检框精度 P 0.02~0.09 未解，别直接铺开。
+4. VLM 初赛 20 题盲投（未做）；010 drop_text 阈值小修。
+5. 硬要求：任何建议必须先核全部事实 + 对 80/50 的账面贡献；禁止无用功；无解即停。
+
+## 12-16 切线证伪（别再碰）
+
+| 方向 | 实测 [刚跑] |
+|---|---|
+| T 接头切线（同标签 A 臂） | prim Δ：001 −0.001 / 002 −0.031 / 005 −0.000 / 010 −0.001 |
+| T 接头切线（GT 逐段标签 B 臂） | prim 与 A 臂逐位相同（442 pred/331 matched）→ 切线对 prim 无任何正收益，即使标签完美 |
+| 机制 | 评分器把切完碎片绝大部分合回（001：592 片 → 442 pred）；未合回碎片净亏 precision（002：+143 pred 只 +17 matched）。「粒度错配」对 prim 路径作废——双方都做共线合并，prim 差在检出精度与召回（001 P 0.638 / R 0.486） |
+
+---
+
+## 赛程
+
+- 初赛持续到 **2027-02-15**，每天 3 发，取历史最高
+- **前 10 进复赛**（2027-02-16 ～ 03-11），复赛封闭内网 + ONNX + CPU 推理
+- 缺交或无效输出的单题按 0 分计入平均
 
 ---
 
 ## 相关笔记
 
-- 今日复盘：[[复盘-20261214-踩坑与避坑指南]]
-- 跨赛项通用检查表：[[比赛交付避坑清单]]（02_概念库）
-- 历史交接（结论部分已作废，仅供追溯）：[[PNG2SVG-完整交接-20261209b]]
+- 本轮完整交接：[[PNG2SVG-完整交接-20261216]]
+- **闸 1 评估（12-16）**：[[闸1-开源线检测评估-20261216]]
+- 12-14 交付日踩坑：[[复盘-20261214-踩坑与避坑指南]]
+- 历史交接（几何口径已过时，机制部分仍有效）：[[PNG2SVG-完整交接-20261209b]]
 - 项目总入口：[[00-ACTIVE-PROJECTS]]
-- 姊妹赛项：[[CAD2BIM国际工程智能大赛]]
+- 姊妹赛项：[[Projects/CAD2BIM国际工程智能大赛/CURRENT|CAD2BIM 国际工程智能大赛]]
