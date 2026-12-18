@@ -26,6 +26,8 @@ tags: [MOC, Skill库]
 - [[photo-to-3d 照片转交互3D技能]] — **自研开源**（Apache-2.0，`zhuan447133268-lab/photo-to-3D`）：产品照片 → 单文件可交互 3D 演示页（旋转 / 点选零件 / 爆炸 / 线框），八轮生成 + 证据帧 + 六项真实浏览器断言；上游 img2threejs 只做生成，本仓库补交付后半段。**两条路线**：A = "看图手写 spec → 基础体拼装"（生成器**不读像素**、不做神经重建，辐条/连杆/铆钉做不了，只有材质从裁图逐像素提取）；B = **已有 GLB → 焊接 → 分件 → 同一套预览壳与断言**（`build_mesh.sh`，不重建、不上传、无 GPU；`demo/spoked-wheel-mesh.html` 实测 24 辐条 + 24 铆钉 = 51 个可点选零件，`file://` 可开）。B 路线是 2026-11-20 用户第二轮反馈"只是认错，不是变强"之后补的**代码能力**（`7109fd9`，v0.2.0，2026-11-20 已推送）：`mesh_rig.ts` + `render_viewer --mesh-file` + `build_mesh.sh` + 两个可再生成 fixture + traps 28–31（非索引 GLB 要焊接、折角切端面、`spatial-chunk` 不是零件、断言别瞄零件质心）。已知边界：要"照片直接长出网格"仍需 GPU 重建服务；ZCode 从 URL 一键装仍需 `.zcode-plugin/plugin.json` 清单，目前 clone 即用
 - [[papercraft 纸雕世界技能]] — **纯代码造纸雕世界**（MIT，v0.7.0，three.js + Canvas 2D）：印花地面 + 铰链立卡 + 立体纸人 + 微距长镜头，**不生图不贴视频**。`setHero()` + `steer()` + 自动跟随镜头做剧情短片，`cue()` 到站触发弹起/亮灯，`mixMood()` 昼转昏。已实跑两版 12s 小红书竖屏（知识库之城 / 黄昏送信人）+ 配乐。**血坑**：项目根必须含 lib/、`--out` 相对路径嵌套、`--audio` 几百纸片卷积死锁 Chrome（改单独渲 WAV + ffmpeg 混）、9:16 要压布局跨度、删 `camBox`/固定镜头才跟随。适合品牌故事/课程预告，做不到真实产品图/Logo 贴图
 
+- [[scipilot-figure 期刊级科研配图技能]] — **科研配图的"可视化顾问"**（MIT，3102★，14 文件 / 脚本 1883 行）：先做数据剖析 → 问「这张图要论证什么」→ 选图 → 才画，主动拦 n=5 均值柱 / 双 Y 轴 / 饼图 / rainbow 色图；出 PDF+SVG+灰度预览。**只做纯数据图，不碰流程图/示意图**。本机 2026-12-18 装齐依赖并实跑（n<10 警告、Nature 中文样式、a/b 自动对齐、四格式导出全通过），抓到 4 个坑：`Noto Sans SC` 本机只有 Thin 权重→自检永远红（换 Microsoft YaHei 即 CLEAN）、SimHei 缺 U+2212、`check_figure` 对中文 PDF 的「未嵌入」是误报（FontFile2 挂在 DescendantFonts 上）、控制台需 `PYTHONUTF8=1`。补齐了「科研图与流程图培训课」路线 2 的判断力缺口
+
 ## 元说明（怎么用这个库）
 
 - [[搭建自生长知识库]]
