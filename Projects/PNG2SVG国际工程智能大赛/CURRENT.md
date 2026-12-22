@@ -2,9 +2,19 @@
 title: 第二届国际工程智能大赛 PNG2SVG · 当前状态
 date: '2026-12-21'
 status: superseded
-tags: [project, competition, current-state, png2svg]
+tags:
+  - project
+  - competition
+  - current-state
+  - png2svg
 handoff: '[[交接-20261221-真天花板与可部署上界]]'
 ---
+# ⛔ 本页 12-17 及之前的判断已被实测推翻
+
+> ## 👉 最新官方分：[[记录-20261222-pipeline_v1首交46.08]]（12-22，pipeline_v1 首交 46.08 = 44.02 +2.06，落差 −5.82）
+>
+> ## 👉 架构与新方案入口：[[交接-20261221-真天花板与可部署上界]]（12-21）+ [[架构重审与新方案-20261221]]（12-21，stage1/2b/2c/pipeline_v1 全天实测）
+
 
 # ⛔ 本页 12-17 及之前的判断已被实测推翻
 
